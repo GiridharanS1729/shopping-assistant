@@ -547,24 +547,20 @@ def main():
             except (subprocess.SubprocessError, OSError, RuntimeError) as exc:
                 print(f'Could not complete search: {exc}')
                 prices[app].append(None)
-    header = ['App', *products, 'Item total']
+    header = ['App', *products, 'Item total', 'Delivery and other fees', 'Payable total']
     rows = []
     for app, values in prices.items():
         total = sum(values) if all(v is not None for v in values) else None
-        rows.append([app, *['—' if v is None else f'₹{v:.2f}' for v in values], '—' if total is None else f'₹{total:.2f}'])
+        rows.append([app, *['—' if v is None else f'₹{v:.2f}' for v in values], '—' if total is None else f'₹{total:.2f}', '—', '—'])
     widths = [max(len(str(row[i])) for row in [header, *rows]) for i in range(len(header))]
     print('\n' + ' | '.join(v.ljust(widths[i]) for i, v in enumerate(header)))
     for row in rows:
         print(' | '.join(v.ljust(widths[i]) for i, v in enumerate(row)))
-    complete = [(sum(v), a) for a, v in prices.items() if all(x is not None for x in v)]
-    if complete:
-        lowest = min(x[0] for x in complete)
-        print('\nLowest verified item total:', ', '.join(a for total, a in complete if total == lowest), f'₹{lowest:.2f}')
-    print('Totals exclude delivery fees, other charges, and checkout discounts. Incomplete apps are not ranked.')
+    print('Checkout totals are unknown because delivery fees, other charges and discounts have not been verified.')
     print('Extracted text and any OCR screenshots:', out)
     table = '<table border="1" cellpadding="8"><tr>' + ''.join('<th>' + html.escape(x) + '</th>' for x in header) + '</tr>'
     table += ''.join('<tr>' + ''.join('<td>' + html.escape(str(x)) + '</td>' for x in row) + '</tr>' for row in rows) + '</table>'
-    (out / 'comparison.html').write_text('<meta charset="utf-8"><title>Shopping comparison</title><h1>Shopping comparison</h1>' + table + '<p>Item totals exclude fees and checkout discounts. Blank prices were not verified.</p>', encoding='utf-8')
+    (out / 'comparison.html').write_text('<meta charset="utf-8"><title>Shopping comparison</title><h1>Shopping comparison</h1>' + table + '<p>Checkout totals are unknown until fees and discounts are verified. Blank prices were not verified.</p>', encoding='utf-8')
 
 
 if __name__ == '__main__':
